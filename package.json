@@ -1,0 +1,40 @@
+{
+  "name": "smart-traffic-route-optimizer",
+  "version": "1.0.0",
+  "description": "Real-time AI-powered Smart City Traffic Route Optimizer using Dijkstra's, A*, and Bellman-Ford algorithms with live traffic simulation",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx serve . -p 8080",
+    "dev": "npx serve . -p 8080 --open",
+    "lint": "echo 'No linting configured (pure vanilla JS project)'",
+    "test": "echo 'No test runner configured'"
+  },
+  "keywords": [
+    "traffic",
+    "route-optimizer",
+    "smart-city",
+    "dijkstra",
+    "a-star",
+    "bellman-ford",
+    "graph-algorithms",
+    "pathfinding",
+    "canvas",
+    "vanilla-js",
+    "simulation"
+  ],
+  "author": "",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-username/smart-traffic-route-optimizer.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-username/smart-traffic-route-optimizer/issues"
+  },
+  "homepage": "https://github.com/your-username/smart-traffic-route-optimizer#readme",
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "devDependencies": {},
+  "dependencies": {}
+}

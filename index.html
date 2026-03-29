@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Smart Traffic Route Optimizer - Real-time AI-powered route planning with live traffic analysis, congestion detection, and shortest path algorithms." />
+  <meta name="keywords" content="traffic, route optimizer, smart city, Dijkstra, A-star, traffic simulation" />
+  <meta name="author" content="Smart Traffic Route Optimizer" />
+  <meta property="og:title" content="Smart Traffic Route Optimizer" />
+  <meta property="og:description" content="AI-powered real-time traffic route optimization for smart cities." />
+  <meta property="og:type" content="website" />
+  <title>Smart Traffic Route Optimizer</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles/main.css" />
+  <link rel="stylesheet" href="styles/components.css" />
+</head>
+<body>
+  <!-- Particles background -->
+  <div id="particles-bg" aria-hidden="true"></div>
+
+  <!-- Header -->
+  <header class="app-header" role="banner">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+            <circle cx="16" cy="16" r="15" stroke="url(#brandGrad)" stroke-width="2"/>
+            <path d="M8 16 L14 10 L20 16 L26 10" stroke="url(#brandGrad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="8" cy="20" r="2.5" fill="#00d4ff"/>
+            <circle cx="16" cy="22" r="2.5" fill="#7c3aed"/>
+            <circle cx="26" cy="20" r="2.5" fill="#00d4ff"/>
+            <defs>
+              <linearGradient id="brandGrad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#00d4ff"/>
+                <stop offset="100%" stop-color="#7c3aed"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-name">SmartRoute</h1>
+          <span class="brand-tagline">Traffic Optimizer</span>
+        </div>
+      </div>
+
+      <nav class="header-nav" role="navigation" aria-label="Main navigation">
+        <button class="nav-btn active" id="nav-map" aria-pressed="true" onclick="switchView('map')">
+          <span class="nav-icon">🗺️</span> Map
+        </button>
+        <button class="nav-btn" id="nav-analytics" aria-pressed="false" onclick="switchView('analytics')">
+          <span class="nav-icon">📊</span> Analytics
+        </button>
+        <button class="nav-btn" id="nav-history" aria-pressed="false" onclick="switchView('history')">
+          <span class="nav-icon">📋</span> History
+        </button>
+      </nav>
+
+      <div class="header-controls">
+        <div class="live-indicator" id="live-indicator" aria-label="Live traffic status">
+          <span class="live-dot"></span>
+          <span>LIVE</span>
+        </div>
+        <button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark/light theme" title="Toggle Theme">
+          <span id="theme-icon">🌙</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Application -->
+  <main class="app-main" role="main">
+
+    <!-- ===== MAP VIEW ===== -->
+    <section class="view active" id="view-map" aria-label="Map view">
+      <div class="map-layout">
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar" role="complementary" aria-label="Route planner">
+          <div class="sidebar-scroll">
+
+            <!-- Route Planner -->
+            <div class="panel" id="route-planner-panel">
+              <div class="panel-header">
+                <span class="panel-icon">🚗</span>
+                <h2 class="panel-title">Route Planner</h2>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="origin-select">
+                  <span class="label-dot origin-dot"></span> Origin
+                </label>
+                <select class="form-select" id="origin-select" aria-label="Select origin node">
+                  <option value="">— Select Starting Point —</option>
+                </select>
+              </div>
+
+              <div class="swap-btn-row">
+                <button class="swap-btn" id="swap-btn" onclick="swapNodes()" aria-label="Swap origin and destination">
+                  ⇅ Swap
+                </button>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="dest-select">
+                  <span class="label-dot dest-dot"></span> Destination
+                </label>
+                <select class="form-select" id="dest-select" aria-label="Select destination node">
+                  <option value="">— Select Destination —</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Algorithm</label>
+                <div class="algo-toggle" role="radiogroup" aria-label="Algorithm selection">
+                  <button class="algo-btn active" id="algo-dijkstra" role="radio" aria-checked="true"
+                    onclick="selectAlgorithm('dijkstra')" title="Dijkstra's Algorithm - Guarantees shortest path">
+                    Dijkstra
+                  </button>
+                  <button class="algo-btn" id="algo-astar" role="radio" aria-checked="false"
+                    onclick="selectAlgorithm('astar')" title="A* Algorithm - Heuristic-based fast search">
+                    A*
+                  </button>
+                  <button class="algo-btn" id="algo-bellman" role="radio" aria-checked="false"
+                    onclick="selectAlgorithm('bellman')" title="Bellman-Ford - Handles negative weights">
+                    Bellman-Ford
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Route Preference</label>
+                <div class="pref-toggle" role="radiogroup" aria-label="Route preference">
+                  <button class="pref-btn active" id="pref-fastest" role="radio" aria-checked="true"
+                    onclick="selectPreference('fastest')">⚡ Fastest</button>
+                  <button class="pref-btn" id="pref-shortest" role="radio" aria-checked="false"
+                    onclick="selectPreference('shortest')">📏 Shortest</button>
+                  <button class="pref-btn" id="pref-eco" role="radio" aria-checked="false"
+                    onclick="selectPreference('eco')">🌿 Eco</button>
+                </div>
+              </div>
+
+              <div class="form-group avoid-group">
+                <label class="form-label">Avoid</label>
+                <div class="checkbox-row">
+                  <label class="checkbox-label"><input type="checkbox" id="avoid-highways" /> Highways</label>
+                  <label class="checkbox-label"><input type="checkbox" id="avoid-tolls" /> Tolls</label>
+                  <label class="checkbox-label"><input type="checkbox" id="avoid-congestion" checked /> Congestion</label>
+                </div>
+              </div>
+
+              <button class="find-route-btn" id="find-route-btn" onclick="findRoute()" aria-label="Find optimal route">
+                <span class="btn-icon">🔍</span>
+                <span class="btn-text">Find Optimal Route</span>
+                <span class="btn-loader" id="btn-loader" aria-hidden="true"></span>
+              </button>
+
+              <button class="reset-btn" id="reset-btn" onclick="resetRoute()" aria-label="Reset route">
+                ↺ Reset
+              </button>
+            </div>
+
+            <!-- Route Results -->
+            <div class="panel hidden" id="route-results-panel">
+              <div class="panel-header">
+                <span class="panel-icon">✅</span>
+                <h2 class="panel-title">Route Found</h2>
+              </div>
+              <div id="route-results-content"></div>
+            </div>
+
+            <!-- Traffic Legend -->
+            <div class="panel" id="legend-panel">
+              <div class="panel-header">
+                <span class="panel-icon">🚦</span>
+                <h2 class="panel-title">Traffic Legend</h2>
+              </div>
+              <div class="legend-grid">
+                <div class="legend-item">
+                  <span class="legend-color" style="background:#22c55e"></span>
+                  <span>Free Flow (&lt;30%)</span>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-color" style="background:#eab308"></span>
+                  <span>Moderate (30-60%)</span>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-color" style="background:#f97316"></span>
+                  <span>Heavy (60-80%)</span>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-color" style="background:#ef4444"></span>
+                  <span>Congested (&gt;80%)</span>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-color route-color"></span>
+                  <span>Optimal Route</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Simulation Controls -->
+            <div class="panel" id="simulation-panel">
+              <div class="panel-header">
+                <span class="panel-icon">⚙️</span>
+                <h2 class="panel-title">Simulation</h2>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="traffic-speed">
+                  Traffic Update Speed
+                  <span class="slider-value" id="traffic-speed-label">2s</span>
+                </label>
+                <input type="range" class="slider" id="traffic-speed" min="1" max="10" value="2"
+                  oninput="updateSimulationSpeed(this.value)" aria-label="Traffic update speed" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="congestion-level">
+                  Base Congestion
+                  <span class="slider-value" id="congestion-level-label">30%</span>
+                </label>
+                <input type="range" class="slider" id="congestion-level" min="0" max="100" value="30"
+                  oninput="updateCongestionLevel(this.value)" aria-label="Base congestion level" />
+              </div>
+              <button class="sim-btn" id="sim-toggle-btn" onclick="toggleSimulation()" aria-label="Toggle simulation">
+                ⏸ Pause Simulation
+              </button>
+            </div>
+
+          </div>
+        </aside>
+
+        <!-- Map Canvas Area -->
+        <div class="map-container" id="map-container" role="img" aria-label="Traffic map visualization">
+          <canvas id="traffic-map" aria-label="Interactive traffic map"></canvas>
+
+          <!-- Map Overlay Info -->
+          <div class="map-overlay-top">
+            <div class="city-badge">🏙️ SmartCity Network</div>
+            <div class="node-count-badge" id="node-count-badge">24 Nodes · 48 Edges</div>
+          </div>
+
+          <!-- Tooltip -->
+          <div class="map-tooltip hidden" id="map-tooltip" role="tooltip" aria-live="polite"></div>
+
+          <!-- Stats Strip -->
+          <div class="stats-strip" id="stats-strip">
+            <div class="stat-chip">
+              <span class="stat-chip-label">Avg Speed</span>
+              <span class="stat-chip-value" id="stat-avg-speed">45 km/h</span>
+            </div>
+            <div class="stat-chip">
+              <span class="stat-chip-label">Congestion</span>
+              <span class="stat-chip-value" id="stat-congestion">32%</span>
+            </div>
+            <div class="stat-chip">
+              <span class="stat-chip-label">Active Routes</span>
+              <span class="stat-chip-value" id="stat-routes">142</span>
+            </div>
+            <div class="stat-chip">
+              <span class="stat-chip-label">Incidents</span>
+              <span class="stat-chip-value" id="stat-incidents">3</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Info Panel -->
+        <aside class="right-panel" id="right-panel" role="complementary" aria-label="Traffic information">
+          <!-- Traffic Alerts -->
+          <div class="panel" id="alerts-panel">
+            <div class="panel-header">
+              <span class="panel-icon">⚠️</span>
+              <h2 class="panel-title">Traffic Alerts</h2>
+              <span class="badge" id="alert-count">0</span>
+            </div>
+            <div class="alerts-list" id="alerts-list" aria-live="polite" aria-label="Traffic alerts list">
+              <p class="empty-state">No alerts currently</p>
+            </div>
+          </div>
+
+          <!-- Node Info -->
+          <div class="panel" id="node-info-panel">
+            <div class="panel-header">
+              <span class="panel-icon">📍</span>
+              <h2 class="panel-title">Location Info</h2>
+            </div>
+            <div id="node-info-content">
+              <p class="empty-state">Click any node on the map to view details</p>
+            </div>
+          </div>
+
+          <!-- Intersection Stats -->
+          <div class="panel" id="intersection-panel">
+            <div class="panel-header">
+              <span class="panel-icon">🔀</span>
+              <h2 class="panel-title">Top Congested Points</h2>
+            </div>
+            <div id="congestion-list" class="congestion-list"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===== ANALYTICS VIEW ===== -->
+    <section class="view hidden" id="view-analytics" aria-label="Analytics view">
+      <div class="analytics-layout">
+        <div class="analytics-header">
+          <h2>Traffic Analytics Dashboard</h2>
+          <p>Real-time network performance metrics and historical trends</p>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card" id="kpi-routes">
+            <div class="kpi-icon">🚗</div>
+            <div class="kpi-value" id="kpi-total-routes">0</div>
+            <div class="kpi-label">Routes Calculated</div>
+            <div class="kpi-trend up" id="kpi-routes-trend">↑ 12%</div>
+          </div>
+          <div class="kpi-card" id="kpi-time">
+            <div class="kpi-icon">⏱️</div>
+            <div class="kpi-value" id="kpi-avg-time">—</div>
+            <div class="kpi-label">Avg Travel Time</div>
+            <div class="kpi-trend down" id="kpi-time-trend">↓ 8%</div>
+          </div>
+          <div class="kpi-card" id="kpi-saved">
+            <div class="kpi-icon">⚡</div>
+            <div class="kpi-value" id="kpi-time-saved">—</div>
+            <div class="kpi-label">Time Saved</div>
+            <div class="kpi-trend up">↑ 24%</div>
+          </div>
+          <div class="kpi-card" id="kpi-network">
+            <div class="kpi-icon">📡</div>
+            <div class="kpi-value" id="kpi-network-eff">—</div>
+            <div class="kpi-label">Network Efficiency</div>
+            <div class="kpi-trend up">↑ 5%</div>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h3 class="chart-title">Traffic Volume by Hour</h3>
+            <div class="chart-container">
+              <canvas id="hourly-chart" aria-label="Hourly traffic volume chart"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <h3 class="chart-title">Congestion by Road Type</h3>
+            <div class="chart-container">
+              <canvas id="road-type-chart" aria-label="Congestion by road type chart"></canvas>
+            </div>
+          </div>
+          <div class="chart-card wide">
+            <h3 class="chart-title">Algorithm Performance Comparison</h3>
+            <div class="algo-comparison" id="algo-comparison">
+              <div class="algo-row">
+                <span class="algo-name">Dijkstra's Algorithm</span>
+                <div class="algo-bar-wrap">
+                  <div class="algo-bar dijkstra-bar" style="width:85%">85%</div>
+                </div>
+                <span class="algo-metric">O((V+E) log V)</span>
+              </div>
+              <div class="algo-row">
+                <span class="algo-name">A* Algorithm</span>
+                <div class="algo-bar-wrap">
+                  <div class="algo-bar astar-bar" style="width:92%">92%</div>
+                </div>
+                <span class="algo-metric">O(b^d)</span>
+              </div>
+              <div class="algo-row">
+                <span class="algo-name">Bellman-Ford</span>
+                <div class="algo-bar-wrap">
+                  <div class="algo-bar bellman-bar" style="width:60%">60%</div>
+                </div>
+                <span class="algo-metric">O(V·E)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Network Stats Table -->
+        <div class="table-card">
+          <h3 class="chart-title">Network Edge Statistics</h3>
+          <div class="table-scroll">
+            <table class="data-table" id="edge-stats-table" aria-label="Network edge statistics">
+              <thead>
+                <tr>
+                  <th>Road Segment</th>
+                  <th>Distance (km)</th>
+                  <th>Speed Limit</th>
+                  <th>Traffic Load</th>
+                  <th>Travel Time</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="edge-stats-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== HISTORY VIEW ===== -->
+    <section class="view hidden" id="view-history" aria-label="Route history view">
+      <div class="history-layout">
+        <div class="analytics-header">
+          <h2>Route History</h2>
+          <p>Previously calculated routes and their performance</p>
+        </div>
+        <div class="history-controls">
+          <input type="text" class="search-input" id="history-search" placeholder="🔍 Search routes..." 
+            oninput="filterHistory(this.value)" aria-label="Search history" />
+          <button class="clear-history-btn" onclick="clearHistory()" aria-label="Clear all history">
+            🗑️ Clear All
+          </button>
+        </div>
+        <div class="history-list" id="history-list" aria-live="polite" aria-label="Route history list">
+          <div class="empty-history" id="empty-history">
+            <div class="empty-icon">📋</div>
+            <h3>No routes yet</h3>
+            <p>Plan a route to see it appear here</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Notifications -->
+  <div class="toast-container" id="toast-container" aria-live="assertive" role="status"></div>
+
+  <!-- Loading Overlay -->
+  <div class="loading-overlay hidden" id="loading-overlay" aria-busy="true" aria-label="Loading route">
+    <div class="loading-card">
+      <div class="loading-spinner" aria-hidden="true"></div>
+      <p id="loading-text">Calculating optimal route...</p>
+      <div class="loading-steps" id="loading-steps"></div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/cityGraph.js"></script>
+  <script src="js/algorithms.js"></script>
+  <script src="js/trafficSimulator.js"></script>
+  <script src="js/mapRenderer.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
